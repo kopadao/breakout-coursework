@@ -28,8 +28,11 @@ export default function GameBoard({ state, onMovePaddle }: GameBoardProps) {
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     const bounds = event.currentTarget.getBoundingClientRect()
+
     if (bounds.width === 0) return
+
     const x = ((event.clientX - bounds.left) / bounds.width) * BOARD_WIDTH
+
     onMovePaddle(x)
   }
 

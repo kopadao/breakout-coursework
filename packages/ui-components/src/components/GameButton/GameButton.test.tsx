@@ -6,7 +6,9 @@ import { GameButton } from './GameButton'
 describe('GameButton', () => {
   it('отображает кнопку основного действия и передаёт нажатие', () => {
     const onClick = jest.fn()
+
     render(<GameButton onClick={onClick}>Начать игру</GameButton>)
+
     const button = screen.getByRole('button', { name: 'Начать игру' })
 
     expect(button).toHaveClass('game-button--primary')
