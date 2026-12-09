@@ -8,8 +8,10 @@ export function useGameLoop(isRunning: boolean, update: GameLoopUpdate) {
 
     let frameId = 0
     let previousTime: number | undefined
+
     const tick = (time: number) => {
       const deltaMs = previousTime === undefined ? 1000 / 60 : time - previousTime
+
       previousTime = time
       update(deltaMs)
       frameId = window.requestAnimationFrame(tick)

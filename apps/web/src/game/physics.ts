@@ -32,12 +32,15 @@ export function advanceGame(state: GameState, totalLevels = 3, deltaMs = 1000 / 
   }
 
   if (ball.x - ball.radius <= 0) ball = { ...ball, x: ball.radius, vx: Math.abs(ball.vx) }
+
   if (ball.x + ball.radius >= BOARD_WIDTH) {
     ball = { ...ball, x: BOARD_WIDTH - ball.radius, vx: -Math.abs(ball.vx) }
   }
+
   if (ball.y - ball.radius <= 0) ball = { ...ball, y: ball.radius, vy: Math.abs(ball.vy) }
 
   const elapsedMs = state.elapsedMs + Math.max(deltaMs, 0)
+
   if (ball.y - ball.radius > BOARD_HEIGHT) {
     const lives = Math.max(0, state.lives - 1)
 
@@ -52,6 +55,7 @@ export function advanceGame(state: GameState, totalLevels = 3, deltaMs = 1000 / 
 
   const paddleLeft = state.paddle.x - PADDLE_WIDTH / 2
   const paddleRight = state.paddle.x + PADDLE_WIDTH / 2
+
   if (
     ball.vy > 0
     && ball.y + ball.radius >= PADDLE_Y
@@ -61,6 +65,7 @@ export function advanceGame(state: GameState, totalLevels = 3, deltaMs = 1000 / 
   ) {
     const offset = Math.max(-1, Math.min(1, (ball.x - state.paddle.x) / (PADDLE_WIDTH / 2)))
     const angle = offset * Math.PI / 3
+
     ball = {
       ...ball,
       y: PADDLE_Y - ball.radius,
@@ -72,10 +77,12 @@ export function advanceGame(state: GameState, totalLevels = 3, deltaMs = 1000 / 
   const hitIndex = state.bricks.findIndex((brick) => brick.active && overlapsBrick(ball, brick))
   let bricks = state.bricks
   let score = state.score
+
   if (hitIndex >= 0) {
     const hitBrick = state.bricks[hitIndex]
     const hitFromSide = previousBall.x + previousBall.radius <= hitBrick.x
       || previousBall.x - previousBall.radius >= hitBrick.x + hitBrick.width
+
     ball = hitFromSide
       ? { ...ball, vx: -ball.vx }
       : { ...ball, vy: -ball.vy }

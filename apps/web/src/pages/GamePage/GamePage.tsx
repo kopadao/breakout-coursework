@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import GameBoard from '../../components/GameBoard/GameBoard'
-import { getLevel, levels } from '../../data/levels'
+import { getLevel, levels, type Level } from '../../data/levels'
 import { advanceGame, createGameState, launchGame, movePaddle, movePaddleBy, restartRound, togglePause } from '../../game/gameEngine'
 import { getGameAction } from '../../game/input'
 import { formatDuration, readGameResults, saveGameResult, type GameResult } from '../../game/statistics'
@@ -13,12 +13,34 @@ import './GamePage.css'
 
 export default function GamePage() {
   const [searchParams] = useSearchParams()
-  const requestedLevel = getLevel(searchParams.get('levelId') ?? undefined) ?? levels[0]
+  const levelId = searchParams.get('levelId')
+  const requestedLevel = levelId === null ? levels[0] : getLevel(levelId)
+
+  if (!requestedLevel) {
+    return (
+      <div className="content-page">
+        <h1>Уровень не найден</h1>
+        <p>Проверьте номер уровня или вернитесь на главную страницу.</p>
+        <Link to="/">На главную</Link>
+      </div>
+    )
+  }
+
   const requestedIndex = Math.max(0, levels.findIndex((level) => level.id === requestedLevel.id))
-  const [game, setGame] = useState<GameState>(() => createGameState(requestedLevel, requestedIndex))
+
+  return <GameRound key={requestedLevel.id} level={requestedLevel} levelIndex={requestedIndex} />
+}
+
+type GameRoundProps = {
+  level: Level
+  levelIndex: number
+}
+
+function GameRound({ level, levelIndex }: GameRoundProps) {
+  const [game, setGame] = useState<GameState>(() => createGameState(level, levelIndex))
   const [results, setResults] = useState(readGameResults)
   const lastRecordedGame = useRef<GameState | null>(null)
-  const activeLevel = levels[game.levelIndex] ?? levels[0]
+  const activeLevel = levels[game.levelIndex] ?? level
   const isRunning = game.status === 'running'
   const updateGame = useCallback((deltaMs: number) => {
     setGame((current) => advanceGame(current, levels.length, deltaMs))
@@ -29,9 +51,11 @@ export default function GamePage() {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const target = event.target
+
       if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
 
       const action = getGameAction(event.key)
+
       if (!action) return
       if (action === 'toggle' && target instanceof HTMLElement && ['BUTTON', 'A'].includes(target.tagName)) return
       event.preventDefault()
@@ -39,19 +63,20 @@ export default function GamePage() {
       if (action === 'left') setGame((current) => movePaddleBy(current, -1))
       if (action === 'right') setGame((current) => movePaddleBy(current, 1))
       if (action === 'toggle') setGame((current) => current.status === 'ready' ? launchGame(current) : togglePause(current))
-      if (action === 'restart') setGame((current) => restartRound(current, levels[current.levelIndex] ?? levels[0]))
+      if (action === 'restart') setGame((current) => restartRound(current, levels[current.levelIndex] ?? level))
     }
 
     window.addEventListener('keydown', handleKeyDown)
 
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [level])
 
   useEffect(() => {
     if (game.status !== 'level-complete' && game.status !== 'won' && game.status !== 'lost') return
     if (lastRecordedGame.current === game) return
 
     lastRecordedGame.current = game
+
     const result: GameResult = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       levelId: game.levelId,
@@ -61,12 +86,14 @@ export default function GamePage() {
       outcome: game.status === 'level-complete' ? 'completed' : game.status,
       savedAt: new Date().toISOString(),
     }
+
     setResults(saveGameResult(result))
   }, [activeLevel.name, game])
 
   function startNextLevel() {
     setGame((current) => {
       const nextLevel = levels[current.levelIndex + 1]
+
       if (!nextLevel) return current
 
       return createGameState(nextLevel, current.levelIndex + 1, current.score, current.lives)
@@ -74,7 +101,7 @@ export default function GamePage() {
   }
 
   function restartCurrentLevel() {
-    setGame((current) => restartRound(current, levels[current.levelIndex] ?? levels[0]))
+    setGame((current) => restartRound(current, levels[current.levelIndex] ?? level))
   }
 
   return (

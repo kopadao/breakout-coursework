@@ -66,6 +66,7 @@ export function createGameState(
 
 export function movePaddle(state: GameState, x: number): GameState {
   if (state.status === 'paused' || state.status === 'lost' || state.status === 'won' || state.status === 'level-complete') return state
+
   const halfWidth = PADDLE_WIDTH / 2
   const paddleX = Math.max(halfWidth, Math.min(BOARD_WIDTH - halfWidth, x))
 
@@ -94,6 +95,7 @@ export function launchGame(state: GameState): GameState {
       },
     }
   }
+
   if (state.status === 'paused') return { ...state, status: 'running' }
 
   return state

@@ -14,15 +14,18 @@ export function drawGameBoard(canvas: HTMLCanvasElement | null, state: GameState
   if (!canvas) return
 
   const bounds = canvas.getBoundingClientRect()
+
   if (bounds.width === 0 || bounds.height === 0) return
 
   const pixelRatio = window.devicePixelRatio || 1
   const width = Math.round(bounds.width * pixelRatio)
   const height = Math.round(bounds.height * pixelRatio)
+
   if (canvas.width !== width) canvas.width = width
   if (canvas.height !== height) canvas.height = height
 
   const context = canvas.getContext('2d')
+
   if (!context) return
 
   context.setTransform(width / BOARD_WIDTH, 0, 0, height / BOARD_HEIGHT, 0, 0)

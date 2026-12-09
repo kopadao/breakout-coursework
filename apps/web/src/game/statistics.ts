@@ -14,9 +14,11 @@ const maximumResults = 20
 export function readGameResults(): GameResult[] {
   try {
     const value = window.localStorage.getItem(storageKey)
+
     if (!value) return []
 
     const results: unknown = JSON.parse(value)
+
     if (!Array.isArray(results)) return []
 
     return results.filter(isGameResult).slice(0, maximumResults)

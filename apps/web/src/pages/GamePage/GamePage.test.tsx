@@ -44,6 +44,7 @@ describe('экран игры', () => {
     expect(screen.getByRole('heading', { name: 'Уровень 2' })).toBeInTheDocument()
 
     const board = screen.getByRole('application')
+
     jest.spyOn(board, 'getBoundingClientRect').mockReturnValue({
       x: 0,
       y: 0,
@@ -62,5 +63,12 @@ describe('экран игры', () => {
     fireEvent.keyDown(window, { key: 'r' })
     expect(board.querySelector('.game-board__canvas')).toHaveAttribute('data-paddle-x', '400')
     expect(screen.getByRole('button', { name: 'Запустить мяч' })).toBeInTheDocument()
+  })
+
+  it('показывает ошибку для неизвестного уровня в адресе', () => {
+    render(<MemoryRouter initialEntries={['/game?levelId=999']}><GamePage /></MemoryRouter>)
+
+    expect(screen.getByRole('heading', { name: 'Уровень не найден' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Игра «Брейкаут»' })).not.toBeInTheDocument()
   })
 })

@@ -20,12 +20,24 @@ describe('маршруты приложения', () => {
 
   it('показывает существующий уровень и неизвестный маршрут', () => {
     const { unmount } = renderAt('/levels/2')
+
     expect(screen.getByRole('heading', { name: 'Уровень 2' })).toBeInTheDocument()
     unmount()
+
     const unknownLevel = renderAt('/levels/9')
+
     expect(screen.getByRole('heading', { name: 'Уровень не найден' })).toBeInTheDocument()
     unknownLevel.unmount()
     renderAt('/missing')
     expect(screen.getByRole('heading', { name: 'Страница не найдена' })).toBeInTheDocument()
+  })
+
+  it('сбрасывает выбранный уровень при переходе в игру из меню', () => {
+    renderAt('/game?levelId=3')
+    expect(screen.getByRole('heading', { name: 'Уровень 3' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Игра' }))
+
+    expect(screen.getByRole('heading', { name: 'Уровень 1' })).toBeInTheDocument()
   })
 })
